@@ -1,12 +1,46 @@
-# Linux Intrusion Detection System
+<div align="center">
 
-**Linux host and network monitoring with evidence-linked incidents.**
+<a id="top"></a>
 
-Follow failed SSH logins and TCP connection attempts from the same source. When a port-scan alert and an SSH failure burst match by source, target, and time window, the system links both alerts into one incident you can investigate in a local dashboard.
+<h1>🛡️ Linux Intrusion Detection System</h1>
 
-[Quick start](#quick-start) · [Dashboard](#dashboard) · [How it works](#how-it-works) · [Live monitoring](#live-monitoring)
+<h3>Linux host and network monitoring with evidence-linked incidents.</h3>
+
+<p>Follow failed SSH logins and TCP connection attempts from the same source. When a port-scan alert and an SSH failure burst match by source, target, and time window, the system links both alerts into one incident you can investigate in a local dashboard.</p>
+
+<p>
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#dashboard">Dashboard</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#live-monitoring">Live monitoring</a>
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white&amp;labelColor=27272a" alt="Python 3.11 or newer" />
+  <img src="https://img.shields.io/badge/Platform-Linux-FCC624?style=flat-square&amp;logo=linux&amp;logoColor=white&amp;labelColor=27272a" alt="Platform: Linux" />
+  <img src="https://img.shields.io/badge/Storage-SQLite-38bdf8?style=flat-square&amp;logo=sqlite&amp;logoColor=white&amp;labelColor=27272a" alt="Storage: SQLite" />
+  <img src="https://img.shields.io/badge/Detection-Rule--based-34d399?style=flat-square&amp;labelColor=27272a" alt="Rule-based detection" />
+</p>
+
+<br />
+
+<a href="docs/screenshots/incidents.webp">
+  <img src="docs/screenshots/incidents.webp" alt="Incidents page with filters and three saved incidents" width="100%" />
+</a>
+
+<p><sub>Dashboard walkthrough · Local lab · Identifying fields and exact timestamps are masked for publication.</sub></p>
+
+<p>
+  <a href="#quick-start"><img src="https://img.shields.io/badge/Quick%20start-0f766e?style=for-the-badge&amp;logo=gnubash&amp;logoColor=white" alt="Quick start" height="28" /></a>
+  <a href="#dashboard"><img src="https://img.shields.io/badge/Explore%20the%20dashboard-27272a?style=for-the-badge" alt="Explore the dashboard" height="28" /></a>
+  <a href="#how-it-works"><img src="https://img.shields.io/badge/How%20it%20works-27272a?style=for-the-badge" alt="How it works" height="28" /></a>
+</p>
+
+</div>
 
 > **Start with the offline demo.** It uses synthetic data and takes you from a failed-login alert to a saved incident you can open in your browser.
+
+---
 
 ## Dashboard
 
@@ -23,44 +57,47 @@ These screenshots show the IDS running in a local lab. Identifying fields and ex
 
 #### 1. Find a correlated incident
 
-![Incidents page with filters and three saved incidents](docs/screenshots/incidents.webp)
-
 The **Incidents** page lists saved alerts that link a port-scan pattern to a burst of SSH failures. Use the source, target host, and UTC time filters to narrow the list.
 
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/incident-evidence.webp"><img src="docs/screenshots/incident-evidence.webp" alt="Incident overview with port-scan and SSH-failure evidence side by side" width="100%" /></a>
+      <h3>2. Inspect the evidence</h3>
+      <p>Open an incident to see the configured correlation window and the two detector results side by side. In the live dashboard, the event references let you trace each alert back to its contributing observations.</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/hosts.webp"><img src="docs/screenshots/hosts.webp" alt="Hosts page showing a host with three saved incidents" width="100%" /></a>
+      <h3>3. Review a host’s history</h3>
+      <p>The <strong>Hosts</strong> view groups saved incidents by monitored host. Selecting a host opens the incident list filtered to that host.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/sensor-health.webp"><img src="docs/screenshots/sensor-health.webp" alt="Sensor health cards for the SSH collector, TCP capture, and processing timers" width="100%" /></a>
+      <h3>4. Check sensor health</h3>
+      <p>The <strong>Sensor health</strong> view shows the SSH collector and TCP capture running, along with the timers that drain queued observations, receive them, and publish incidents. An active timer can be waiting for its next run.</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/traffic-analytics.webp"><img src="docs/screenshots/traffic-analytics.webp" alt="Analytics view with a source-address bar chart and a destination-port table" width="100%" /></a>
+      <h3>5. Configure the analytics panels</h3>
+      <p><strong>Analytics</strong> lets you configure each panel’s grouping, display type, sort order, and row limit. This example compares a source-address bar chart with a destination-port table using a later snapshot.</p>
+    </td>
+  </tr>
+</table>
+
 <details>
-<summary>See incident evidence, hosts, health, and traffic views</summary>
+<summary><strong>6. Read the traffic snapshot</strong></summary>
 
-#### 2. Inspect the evidence
-
-![Incident overview with port-scan and SSH-failure evidence side by side](docs/screenshots/incident-evidence.webp)
-
-Open an incident to see the configured correlation window and the two detector results side by side. In the live dashboard, the event references let you trace each alert back to its contributing observations.
-
-#### 3. Review a host’s history
-
-![Hosts page showing a host with three saved incidents](docs/screenshots/hosts.webp)
-
-The **Hosts** view groups saved incidents by monitored host. Selecting a host opens the incident list filtered to that host.
-
-#### 4. Check sensor health
-
-![Sensor health cards for the SSH collector, TCP capture, and processing timers](docs/screenshots/sensor-health.webp)
-
-The **Sensor health** view shows the SSH collector and TCP capture running, along with the timers that drain queued observations, receive them, and publish incidents. An active timer can be waiting for its next run.
-
-#### 5. Read the traffic snapshot
-
-![Traffic summary with retained TCP observations, source addresses, and destination ports](docs/screenshots/traffic-summary.webp)
+<p align="center">
+  <a href="docs/screenshots/traffic-summary.webp"><img src="docs/screenshots/traffic-summary.webp" alt="Traffic summary with retained TCP observations, source addresses, and destination ports" width="100%" /></a>
+</p>
 
 The **Traffic** view shows a snapshot of retained TCP connection attempts. In this capture, all 21 observations came from loopback and targeted the dashboard port. The tables count observed SYN packets, which can include retransmissions.
 
-#### 6. Configure the analytics panels
-
-![Analytics view with a source-address bar chart and a destination-port table](docs/screenshots/traffic-analytics.webp)
-
-**Analytics** lets you configure each panel’s grouping, display type, sort order, and row limit. This example compares a source-address bar chart with a destination-port table using a later snapshot.
-
 </details>
+
+---
 
 ## Quick start
 
@@ -110,6 +147,8 @@ Open [the local dashboard](http://127.0.0.1:8080). Sign in as **`ids`** using th
 
 The sample populates the Incidents and Hosts views. Traffic and sensor status come from a running Linux installation.
 
+---
+
 ## How it works
 
 ```mermaid
@@ -125,6 +164,8 @@ flowchart LR
 ```
 
 A TCP SYN is the opening packet of a TCP connection. The collector records connection-attempt metadata, such as source address and destination port. The SSH collector records failed-login events. The dashboard links back to the events that led to each saved incident.
+
+---
 
 ## Live monitoring
 
@@ -143,3 +184,5 @@ Detection is rule-based. Legitimate activity can trigger a rule, and some suspic
 | The demo has no live traffic snapshot | Open **Incidents** to see the synthetic result. Live traffic requires the collector and exporter. |
 
 </details>
+
+<p align="center"><a href="#top">Back to top ↑</a></p>
