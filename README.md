@@ -1,57 +1,75 @@
 # Linux Intrusion Detection System
 
-A Python prototype that monitors failed SSH logins and TCP connection attempts on Linux. It flags repeated login failures and connections to multiple ports, then links matching alerts into one incident. The local dashboard shows saved incidents and their evidence, traffic summaries, and sensor health.
+Monitor failed SSH logins and TCP connection attempts on a Linux host. When a port-scan alert and a burst of failed SSH logins match by source, target, and time window, the system links them into one incident. Use the local dashboard to see what happened and inspect the evidence behind each alert.
 
-## Try the offline demo
+## What you can do
 
-You need Python 3.11 or newer. Run these commands from the repository directory in a Bash shell. The demo uses synthetic data and requires neither sudo nor live packet capture.
+| Dashboard view | What you’ll find |
+| --- | --- |
+| **Incidents** | Filter saved incidents by source IP, target host, and UTC time range. Open an incident to inspect the TCP and SSH evidence or download it as JSON. |
+| **Hosts** | See which monitored hosts have saved incidents and open a host’s filtered incident list. |
+| **Traffic and Analytics** | Review observed TCP connection attempts by source or destination port. Use the snapshot timestamp to see how current the data is. |
+| **Sensor health** | Check collector and timer status, the latest job outcomes, and reported processing pauses. |
+
+## Quick start
+
+Use **Python 3.11 or newer**, Git, and a Bash shell. This demo uses the included synthetic samples. It needs no administrator privileges, live capture, or external Python packages.
+
+### 1. Download it and try an SSH alert
 
 ```bash
+git clone https://github.com/Senu2D/linux-intrusion-detection-system.git
+cd linux-intrusion-detection-system
 python3 -B ssh_detector.py samples/ssh_events.jsonl
 ```
 
-Expect one JSON alert containing five failed logins. Add `--threshold 6` and the output becomes an empty list.
+You should see one alert containing five failed login attempts.
 
-To connect the SSH and network signals, use the second synthetic sample.
+### 2. Create a sample incident
+
+Run these commands in the repository directory. Each command after the first runs only if the previous one succeeds.
 
 ```bash
-demo_dir=$(mktemp -d)
-python3 -B tcp_connection_events.py samples/tcp_syn_capture.txt --interface lab > "$demo_dir/tcp.jsonl"
-python3 -B port_scan_detector.py "$demo_dir/tcp.jsonl" > "$demo_dir/scans.json"
-python3 -B ssh_detector.py samples/correlation_ssh_events.jsonl > "$demo_dir/ssh.json"
-python3 -B incident_correlation.py --scans "$demo_dir/scans.json" \
-  --ssh "$demo_dir/ssh.json" --host-map samples/correlation_hosts.json > "$demo_dir/incidents.json"
+demo_dir=$(mktemp -d) &&
+python3 -B tcp_connection_events.py samples/tcp_syn_capture.txt --interface lab > "$demo_dir/tcp.jsonl" &&
+python3 -B port_scan_detector.py "$demo_dir/tcp.jsonl" > "$demo_dir/scans.json" &&
+python3 -B ssh_detector.py samples/correlation_ssh_events.jsonl > "$demo_dir/ssh.json" &&
+python3 -B incident_correlation.py \
+  --scans "$demo_dir/scans.json" \
+  --ssh "$demo_dir/ssh.json" \
+  --host-map samples/correlation_hosts.json > "$demo_dir/incidents.json" &&
 python3 -B incident_store.py --db "$demo_dir/incidents.sqlite3" save "$demo_dir/incidents.json"
-python3 -B incident_store.py --db "$demo_dir/incidents.sqlite3" list
 ```
 
-Expect one saved incident with evidence from both signals. To browse it locally, start the dashboard in the same terminal.
+The save command should report one new incident.
+
+### 3. Open the dashboard
+
+Run this in the same shell. The first command generates a password in the private demo directory.
 
 ```bash
-(umask 077; python3 -c 'import secrets; print(secrets.token_urlsafe(24))' > "$demo_dir/password")
-cat "$demo_dir/password"
-python3 -B incident_dashboard.py --db "$demo_dir/incidents.sqlite3" --password-file "$demo_dir/password"
+(umask 077; python3 -c 'import secrets; print(secrets.token_urlsafe(24))' > "$demo_dir/password") &&
+cat "$demo_dir/password" &&
+python3 -B incident_dashboard.py \
+  --db "$demo_dir/incidents.sqlite3" \
+  --password-file "$demo_dir/password"
 ```
 
-Visit http://127.0.0.1:8080, sign in as `ids` with the generated password, and open the incident. Press Ctrl+C to stop the dashboard. Use another port with `--port` if necessary. The offline demo populates incidents only. Live traffic and sensor health depend on running collectors.
+Open [the local dashboard](http://127.0.0.1:8080). Sign in as **`ids`** using the password printed in the terminal. Open the sample incident to see both evidence sections, then try the JSON download. Press **Ctrl+C** in the terminal to stop the server.
 
-## Find your way around
+The sample populates the Incidents and Hosts views. Traffic and sensor status come from a running Linux installation.
 
-| Area | Start here |
+## Before using live monitoring
+
+Live monitoring was developed on **Kali Linux** with **systemd**, **OpenSSH**, and **tcpdump**. The [Linux service definitions](deploy/) describe the installed components. The dashboard listens on the local machine. Keep live journal exports, traffic records, incident databases, and passwords private.
+
+Detection is rule-based. An alert is a reason to inspect the evidence. Legitimate activity can trigger a rule, and some suspicious activity can go undetected. An active sensor status confirms the service state. Check the latest observation and job timestamps to see whether data is still arriving.
+
+## Troubleshooting
+
+| If you see this | Try this |
 | --- | --- |
-| SSH journal and login detection | `ssh_journal_collector.py`, `ssh_detector.py` |
-| TCP metadata and scan detection | `tcp_connection_events.py`, `tcp_capture_spool.py`, `port_scan_detector.py` |
-| Durable delivery and correlation | `durable_receipt_processor.py`, `incident_correlation.py`, `publish_receipt_incidents.py` |
-| Dashboard and health | `incident_dashboard.py`, `sensor_health.py` |
-| Linux service definitions | `deploy/` |
-| Synthetic samples and evaluation protocols | `samples/`, `evaluation/` |
-
-Live collection was developed on Kali Linux with systemd, OpenSSH, and tcpdump. Review the service definitions and account permissions before deploying to another environment. Detection is rule-based, and the thresholds can miss activity or flag legitimate traffic.
-
-## Run tests
-
-```bash
-python3 -B -m unittest discover
-```
-
-The suite skips checks that require private recorded evaluation evidence when those files are absent. Keep real journal exports, captures, SQLite databases, and dashboard passwords outside the repository.
+| A script or sample file cannot be found | Run the commands from the cloned repository directory. |
+| The dashboard reports that the address is already in use | Add `--port 8081` to the dashboard command and open `http://127.0.0.1:8081`. |
+| Sign-in fails | Use `ids` as the username and the generated password from step 3. |
+| The demo has no live traffic snapshot | Open **Incidents** to see the synthetic result. Live traffic requires the collector and exporter. |
