@@ -1,0 +1,16 @@
+[Unit]
+Description=Collect scoped SSH evidence for the Networking IDS preview
+ConditionPathExists=/var/lib/networking-ids-ssh-preview/ssh.sqlite3
+
+[Service]
+Type=exec
+User=networking-ids-ssh
+Group=networking-ids-ssh
+StateDirectory=networking-ids-ssh-preview
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/python3 -B -E -s /usr/local/lib/networking-ids-preview/ssh_journal_collector.py --db /var/lib/networking-ids-ssh-preview/ssh.sqlite3 --scoped-journal --maintain-queue
+ProtectSystem=strict
+ProtectHome=yes
+Restart=on-failure
+RestartSec=10s

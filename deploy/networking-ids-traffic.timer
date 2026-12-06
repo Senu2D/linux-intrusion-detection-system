@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh Networking IDS traffic summary
+
+[Timer]
+OnActiveSec=2s
+OnUnitInactiveSec=10s
+Unit=networking-ids-traffic.service
+
+[Install]
+WantedBy=timers.target

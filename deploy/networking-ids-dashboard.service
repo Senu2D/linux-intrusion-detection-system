@@ -1,0 +1,21 @@
+[Unit]
+Description=Networking IDS local incident dashboard
+After=networking-ids-incidents.service
+
+[Service]
+User=networking-ids-incidents
+Group=networking-ids-incidents
+ExecStart=/usr/bin/python3 -B /usr/local/lib/networking-ids-dashboard/incident_dashboard.py --db /var/lib/networking-ids-incidents/incidents.sqlite3 --password-file %d/dashboard-password
+LoadCredential=dashboard-password:/etc/networking-ids-dashboard/password
+Restart=on-failure
+RestartSec=3s
+UMask=0077
+ProtectSystem=strict
+ReadOnlyPaths=/var/lib/networking-ids-incidents
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

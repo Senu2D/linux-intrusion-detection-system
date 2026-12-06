@@ -1,0 +1,19 @@
+[Unit]
+Description=Networking IDS traffic summary snapshot
+After=networking-ids-tcp.service
+
+[Service]
+Type=oneshot
+User=networking-ids-tcp
+Group=networking-ids-incidents
+ExecStart=/usr/bin/python3 -B /usr/local/lib/networking-ids-dashboard/traffic_summary.py --db /var/lib/networking-ids-tcp/tcp.sqlite3 --output /var/lib/networking-ids-traffic/summary.json
+StateDirectory=networking-ids-traffic
+StateDirectoryMode=0750
+UMask=0027
+ProtectSystem=strict
+ReadOnlyPaths=/var/lib/networking-ids-tcp
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+TimeoutStartSec=20s

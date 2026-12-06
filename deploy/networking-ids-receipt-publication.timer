@@ -1,0 +1,11 @@
+[Unit]
+Description=Periodically publish durable Networking IDS decisions
+
+[Timer]
+OnActiveSec=5s
+OnUnitInactiveSec=15s
+AccuracySec=1s
+Unit=networking-ids-receipt-publication.service
+
+[Install]
+WantedBy=timers.target

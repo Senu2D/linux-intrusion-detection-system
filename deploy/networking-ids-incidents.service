@@ -1,0 +1,17 @@
+[Unit]
+Description=Networking IDS bounded incident processing pass
+After=networking-ids-ssh.service networking-ids-tcp.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash /usr/local/lib/networking-ids-incidents/process_incident_snapshots.sh
+RuntimeDirectory=networking-ids-incidents
+RuntimeDirectoryMode=0700
+UMask=0077
+TimeoutStartSec=25s
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+ReadWritePaths=/var/lib/networking-ids-incidents
+CapabilityBoundingSet=CAP_SETUID CAP_SETGID CAP_CHOWN

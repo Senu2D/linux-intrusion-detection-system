@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "label_definition": "malicious describes the intended activity in each synthetic scenario, independently of whether a configured rule can detect it",
+  "scenarios": [
+    {"id": "ssh-successes", "stage": "ssh", "malicious": false, "description": "Normal successful logins", "ssh": [{"count": 8, "outcome": "success"}]},
+    {"id": "ssh-mistakes", "stage": "ssh", "malicious": false, "description": "Three mistyped passwords", "ssh": [{"count": 3}]},
+    {"id": "ssh-authorized-retries", "stage": "ssh", "malicious": false, "description": "A legitimate user makes five quick password mistakes", "ssh": [{"count": 5}]},
+    {"id": "ssh-guessing-burst", "stage": "ssh", "malicious": true, "description": "Five rapid password guesses from one source", "ssh": [{"count": 5}]},
+    {"id": "ssh-slow-guessing", "stage": "ssh", "malicious": true, "description": "Five guesses spread beyond the failure window", "ssh": [{"count": 5, "interval_seconds": 20}]},
+    {"id": "ssh-distributed-guessing", "stage": "ssh", "malicious": true, "description": "Guessing divided between two sources", "ssh": [{"count": 3, "source_ip": "192.0.2.10"}, {"count": 3, "source_ip": "192.0.2.11"}]},
+    {"id": "tcp-routine-web", "stage": "scan", "malicious": false, "description": "Repeated normal web connections", "tcp": [{"ports": [80, 443, 80, 443, 80]}]},
+    {"id": "tcp-small-service-check", "stage": "scan", "malicious": false, "description": "An authorized check of four services", "tcp": [{"ports": [22, 80, 443, 8080]}]},
+    {"id": "tcp-authorized-discovery", "stage": "scan", "malicious": false, "description": "An administrator checks five different service ports", "tcp": [{"ports": [22, 80, 443, 8080, 8443]}]},
+    {"id": "tcp-fast-scan", "stage": "scan", "malicious": true, "description": "Five rapid probes to different ports", "tcp": [{"ports": [22, 80, 443, 8080, 8443]}]},
+    {"id": "tcp-slow-scan", "stage": "scan", "malicious": true, "description": "Distinct-port probes spread beyond the scan window", "tcp": [{"ports": [22, 80, 443, 8080, 8443], "interval_seconds": 3}]},
+    {"id": "correlation-normal-work", "stage": "correlation", "malicious": false, "description": "Normal web connections and a few password mistakes", "tcp": [{"ports": [80, 443]}], "ssh": [{"count": 3, "start_seconds": 20}]},
+    {"id": "correlation-unrelated-admins", "stage": "correlation", "malicious": false, "description": "Authorized service discovery and a different user's password mistakes", "tcp": [{"ports": [22, 80, 443, 8080, 8443]}], "ssh": [{"count": 5, "start_seconds": 20, "source_ip": "192.0.2.11"}]},
+    {"id": "correlation-linked-attack", "stage": "correlation", "malicious": true, "description": "A port scan followed by rapid password guesses from the same source", "tcp": [{"ports": [22, 80, 443, 8080, 8443]}], "ssh": [{"count": 5, "start_seconds": 20}]},
+    {"id": "correlation-delayed-attack", "stage": "correlation", "malicious": true, "description": "The same attack with guesses delayed beyond the correlation window", "tcp": [{"ports": [22, 80, 443, 8080, 8443]}], "ssh": [{"count": 5, "start_seconds": 130}]},
+    {"id": "correlation-missing-failure", "stage": "correlation", "malicious": true, "description": "A linked attack where only four failed logins were observed", "tcp": [{"ports": [22, 80, 443, 8080, 8443]}], "ssh": [{"count": 4, "start_seconds": 20}]}
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "protocol_version": 1,
+  "status": "prepared_before_collection",
+  "evidence_origin": "project_controlled_loopback_replication",
+  "independent_external_validation": false,
+  "pilot_trials": 1,
+  "scored_repetitions": 3,
+  "execution_order": "repetition_then_condition_order",
+  "settings": {
+    "ssh_threshold": 5,
+    "ssh_window_seconds": 60,
+    "scan_threshold": 5,
+    "scan_window_seconds": 10,
+    "correlation_window_seconds": 120
+  },
+  "workload": {
+    "probe_port_count": 6,
+    "rejected_password_count": 6,
+    "probe_duration_limit_seconds": 3,
+    "ssh_duration_limit_seconds": 30,
+    "inter_step_start_limit_seconds": 5,
+    "idle_observation_seconds": 10,
+    "destination_ip": "127.0.0.1",
+    "isolation": "fresh_loopback_source_per_trial"
+  },
+  "conditions": [
+    {"id": "scan_then_ssh", "steps": ["scan", "ssh"], "intent": "simulated_attack", "labels": {"scan": true, "ssh": true, "ordered_episode": true}},
+    {"id": "ssh_only", "steps": ["ssh"], "intent": "simulated_attack", "labels": {"scan": false, "ssh": true, "ordered_episode": false}},
+    {"id": "scan_only", "steps": ["scan"], "intent": "simulated_attack", "labels": {"scan": true, "ssh": false, "ordered_episode": false}},
+    {"id": "idle", "steps": ["idle"], "intent": "benign", "labels": {"scan": false, "ssh": false, "ordered_episode": false}},
+    {"id": "ssh_then_scan", "steps": ["ssh", "scan"], "intent": "simulated_attack", "labels": {"scan": true, "ssh": true, "ordered_episode": false}},
+    {"id": "authorised_lookalike", "steps": ["scan", "ssh"], "intent": "authorised_diagnostic", "labels": {"scan": false, "ssh": false, "ordered_episode": false}}
+  ],
+  "scoring": {
+    "primary_target": "ordered_episode",
+    "methods": ["host_only", "network_only", "correlated"],
+    "secondary_targets": ["scan", "ssh"],
+    "acquisition_failures": "retained_and_reported_separately",
+    "post_outcome_threshold_tuning": false
+  }
+}

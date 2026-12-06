@@ -1,0 +1,20 @@
+[Unit]
+Description=Receive durable observations from the Networking IDS preview queues
+ConditionPathExists=/etc/networking-ids-preview/receiver.env
+ConditionPathExists=/var/lib/networking-ids-tcp-preview/tcp.sqlite3
+ConditionPathExists=/var/lib/networking-ids-ssh-preview/ssh.sqlite3
+
+[Service]
+Type=oneshot
+User=networking-ids-receiver
+Group=networking-ids-incidents
+StateDirectory=networking-ids-receiver
+StateDirectoryMode=0750
+EnvironmentFile=/etc/networking-ids-preview/receiver.env
+ExecStart=/usr/bin/python3 -B -E -s /usr/local/lib/networking-ids-preview/sequenced_receipt_adapter.py --scoped-helper /usr/local/lib/networking-ids-preview/queue_access_helper.py --state-db /var/lib/networking-ids-receiver/receipts.sqlite3 --target-host ${IDS_TARGET_HOST} --active-limit 512 --max-db-pages 32768 --disk-reserve-bytes 268435456
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/networking-ids-tcp-preview /var/lib/networking-ids-ssh-preview
+UMask=0077
+SuccessExitStatus=75
+TimeoutStartSec=30s

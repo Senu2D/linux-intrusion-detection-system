@@ -1,0 +1,8 @@
+[Unit]
+Description=Drain the Networking IDS preview receipt queues
+
+[Timer]
+OnActiveSec=3s
+OnUnitInactiveSec=2s
+AccuracySec=1s
+Unit=networking-ids-receiver.service

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "experiment_kind": "logical_clock_arrival_simulation",
+  "conditions": [
+    {"id": "no_delay", "tcp_delay_seconds": 0, "ssh_delay_seconds": 0},
+    {"id": "tcp_delay_20s", "tcp_delay_seconds": 20, "ssh_delay_seconds": 0},
+    {"id": "tcp_delay_45s", "tcp_delay_seconds": 45, "ssh_delay_seconds": 0},
+    {"id": "ssh_delay_20s", "tcp_delay_seconds": 0, "ssh_delay_seconds": 20},
+    {"id": "ssh_delay_45s", "tcp_delay_seconds": 0, "ssh_delay_seconds": 45}
+  ],
+  "policies": [
+    {"id": "receipt_retention_30s", "retention_seconds": 30},
+    {"id": "receipt_retention_120s", "retention_seconds": 120}
+  ],
+  "receipt_time": "original event time plus the assigned source delay",
+  "tie_break": "receipt time, original event time, source kind, original event ID",
+  "cache_expiry": "Before each arrival, expire observations whose receipt age exceeds retention; equality is retained",
+  "decision": "Reevaluate unchanged rules on the event-time-sorted retained received subset after each arrival",
+  "prediction": "At least one decision emitted during the trial; expiration does not retract earlier decisions",
+  "limitations": "Simulated arrival and decision times; no real waiting, live collector integration, CPU benchmark, or independent external validation"
+}

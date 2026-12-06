@@ -1,0 +1,20 @@
+[Unit]
+Description=Networking IDS SSH journal collector
+After=systemd-journald.service
+StartLimitIntervalSec=120
+StartLimitBurst=4
+
+[Service]
+Type=exec
+User=networking-ids-ssh
+Group=networking-ids-ssh
+StateDirectory=networking-ids-ssh
+StateDirectoryMode=0700
+UMask=0077
+WorkingDirectory=/usr/local/lib/networking-ids-ssh
+ExecStart=/usr/bin/python3 -B -E -s /usr/local/lib/networking-ids-ssh/ssh_journal_collector.py --db /var/lib/networking-ids-ssh/ssh.sqlite3 --scoped-journal
+Restart=on-failure
+RestartSec=10s
+
+[Install]
+WantedBy=multi-user.target

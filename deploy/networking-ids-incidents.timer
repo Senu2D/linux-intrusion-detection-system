@@ -1,0 +1,10 @@
+[Unit]
+Description=Process Networking IDS incidents every 15 seconds
+
+[Timer]
+OnActiveSec=5s
+OnUnitInactiveSec=15s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

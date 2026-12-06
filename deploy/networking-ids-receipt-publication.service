@@ -1,0 +1,19 @@
+[Unit]
+Description=Publish durable Networking IDS decisions to the preview incident store
+ConditionPathExists=/var/lib/networking-ids-receiver/receipts.sqlite3
+
+[Service]
+Type=oneshot
+User=networking-ids-incidents
+Group=networking-ids-incidents
+ExecStart=/usr/bin/python3 -B -E -s /usr/local/lib/networking-ids-preview/publish_receipt_incidents.py --tracked --receipts /var/lib/networking-ids-receiver/receipts.sqlite3 --incidents /var/lib/networking-ids-receipt-preview/incidents.sqlite3
+StateDirectory=networking-ids-receipt-preview
+StateDirectoryMode=0750
+UMask=0027
+ProtectSystem=strict
+ReadOnlyPaths=/var/lib/networking-ids-receiver
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+TimeoutStartSec=20s

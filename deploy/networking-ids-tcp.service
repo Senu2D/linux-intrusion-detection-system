@@ -1,0 +1,25 @@
+[Unit]
+Description=Networking IDS TCP observation collector
+After=network.target
+StartLimitIntervalSec=120
+StartLimitBurst=4
+
+[Service]
+Type=exec
+User=networking-ids-tcp
+Group=networking-ids-tcp
+StateDirectory=networking-ids-tcp
+StateDirectoryMode=0700
+UMask=0077
+WorkingDirectory=/usr/local/lib/networking-ids-tcp
+ExecStart=/usr/bin/bash /usr/local/lib/networking-ids-tcp/tcp_collector_stream.sh
+AmbientCapabilities=CAP_NET_RAW
+CapabilityBoundingSet=CAP_NET_RAW
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+Restart=on-failure
+RestartSec=10s
+
+[Install]
+WantedBy=multi-user.target

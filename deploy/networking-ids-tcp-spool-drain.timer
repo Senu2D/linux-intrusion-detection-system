@@ -1,0 +1,8 @@
+[Unit]
+Description=Retry the staged Networking IDS TCP spool drain
+
+[Timer]
+OnActiveSec=2s
+OnUnitInactiveSec=2s
+AccuracySec=1s
+Unit=networking-ids-tcp-spool-drain.service

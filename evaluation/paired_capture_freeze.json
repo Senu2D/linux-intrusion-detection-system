@@ -1,0 +1,13 @@
+{
+  "recorded_at_utc": "2026-11-18T14:58:06.369916+00:00",
+  "protocol_version": 1,
+  "collection_started": false,
+  "sha256": {
+    "evaluation/paired_capture_protocol.json": "7e214dd56a9da8269785deb37a88ded82a0caa5994848abef4285d1c5cc1ea7e",
+    "PAIRED_EVALUATION_PLAN.md": "88cc770a7ba3599d4f1398bb5920c1f041aface1bd5ea15e13e2e315a107fc71",
+    "ssh_detector.py": "1768f8a510fc4a1cb7c6837681bc64a8b88ec1e1f13dd1dc5fd8ca8374d3f911",
+    "auth_events.py": "2fc614f41ec1242a9f809bb3db0daa4c523cbbcadb7ce2e998a724915ec4111e",
+    "port_scan_detector.py": "09fb2c94d44b79272eb0d8103651d72391526568aa129337db81f1839312d207",
+    "incident_correlation.py": "f647cb9228a38a4d984530baccc721cad55ffbd0f3de4eb0b5d3c1b8835150fc"
+  }
+}

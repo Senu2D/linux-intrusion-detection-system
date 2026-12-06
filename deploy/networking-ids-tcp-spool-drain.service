@@ -1,0 +1,19 @@
+[Unit]
+Description=Drain the Networking IDS preview spool into its TCP queue
+ConditionPathExists=/var/lib/networking-ids-tcp-preview/capture.sqlite3
+ConditionPathExists=/var/lib/networking-ids-tcp-preview/tcp.sqlite3
+
+[Service]
+Type=oneshot
+User=networking-ids-tcp
+Group=networking-ids-tcp
+StateDirectory=networking-ids-tcp-preview
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/python3 -B -E -s /usr/local/lib/networking-ids-preview/tcp_capture_spool.py /var/lib/networking-ids-tcp-preview/capture.sqlite3 drain --source /var/lib/networking-ids-tcp-preview/tcp.sqlite3 --checkpoint /var/lib/networking-ids-tcp-preview/admission.json --maintain-source --service-mode
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+TimeoutStartSec=20s
+SuccessExitStatus=75
