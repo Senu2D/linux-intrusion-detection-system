@@ -12,10 +12,12 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#dashboard">Dashboard</a> ·
   <a href="#how-it-works">How it works</a> ·
-  <a href="#live-monitoring">Live monitoring</a>
+  <a href="#live-monitoring">Live monitoring</a> ·
+  <a href="#version-information">Version information</a>
 </p>
 
 <p>
+  <a href="#version-information"><img src="https://img.shields.io/badge/Version-Unreleased-f59e0b?style=flat-square&amp;labelColor=27272a" alt="Project version: Unreleased" /></a>
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white&amp;labelColor=27272a" alt="Python 3.11 or newer" />
   <img src="https://img.shields.io/badge/Platform-Linux-FCC624?style=flat-square&amp;logo=linux&amp;logoColor=white&amp;labelColor=27272a" alt="Platform: Linux" />
   <img src="https://img.shields.io/badge/Storage-SQLite-38bdf8?style=flat-square&amp;logo=sqlite&amp;logoColor=white&amp;labelColor=27272a" alt="Storage: SQLite" />
@@ -96,6 +98,24 @@ The **Incidents** page lists saved alerts that link a port-scan pattern to a bur
 The **Traffic** view shows a snapshot of retained TCP connection attempts. In this capture, all 21 observations came from loopback and targeted the dashboard port. The tables count observed SYN packets, which can include retransmissions.
 
 </details>
+
+---
+
+## Version information
+
+| Component | Version / status |
+| --- | --- |
+| **Project** | **Unreleased** — development prototype; no published release or version tag yet. |
+| **Source branch** | [`EA`](https://github.com/Senu2D/linux-intrusion-detection-system/tree/EA) |
+| **Python** | **3.11 or newer** |
+| **SQLite** | Uses Python’s bundled `sqlite3` module; the SQLite library version depends on the Python installation. |
+
+To check the versions installed on your machine:
+
+```bash
+python3 --version
+python3 -c 'import sqlite3; print("SQLite", sqlite3.sqlite_version)'
+```
 
 ---
 
