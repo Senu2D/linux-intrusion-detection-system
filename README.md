@@ -1,21 +1,27 @@
 # Linux Intrusion Detection System
 
-Monitor failed SSH logins and TCP connection attempts on a Linux host. When a port-scan alert and a burst of failed SSH logins match by source, target, and time window, the system links them into one incident. Use the local dashboard to see what happened and inspect the evidence behind each alert.
+**Linux host and network monitoring with evidence-linked incidents.**
 
-## What you can do
+Follow failed SSH logins and TCP connection attempts from the same source. When a port-scan alert and an SSH failure burst match by source, target, and time window, the system links both alerts into one incident you can investigate in a local dashboard.
 
-| Dashboard view | What you’ll find |
+[Quick start](#quick-start) · [Dashboard](#dashboard) · [How it works](#how-it-works) · [Live monitoring](#live-monitoring)
+
+> **Start with the offline demo.** It uses synthetic data and takes you from a failed-login alert to a saved incident you can open in your browser.
+
+## Dashboard
+
+| View | What you can do |
 | --- | --- |
-| **Incidents** | Filter saved incidents by source IP, target host, and UTC time range. Open an incident to inspect the TCP and SSH evidence or download it as JSON. |
-| **Hosts** | See which monitored hosts have saved incidents and open a host’s filtered incident list. |
-| **Traffic and Analytics** | Review observed TCP connection attempts by source or destination port. Use the snapshot timestamp to see how current the data is. |
-| **Sensor health** | Check collector and timer status, the latest job outcomes, and reported processing pauses. |
+| **Incidents** | Filter by source IP, target host, or UTC time range. Open an incident, inspect both sets of evidence, and download the incident as JSON. |
+| **Hosts** | Find hosts with saved incidents and jump to each host’s incident history. |
+| **Traffic & Analytics** | Explore TCP connection attempts by source or destination port. Check the snapshot timestamp to see how current the data is. |
+| **Sensor health** | Check collector and timer states, recent job outcomes, and processing pauses. |
 
 ## Quick start
 
 Use **Python 3.11 or newer**, Git, and a Bash shell. This demo uses the included synthetic samples. It needs no administrator privileges, live capture, or external Python packages.
 
-### 1. Download it and try an SSH alert
+### 1. Clone and generate an SSH alert
 
 ```bash
 git clone https://github.com/Senu2D/linux-intrusion-detection-system.git
@@ -45,7 +51,7 @@ The save command should report one new incident.
 
 ### 3. Open the dashboard
 
-Run this in the same shell. The first command generates a password in the private demo directory.
+Run this in the same shell. The password is generated inside the private demo directory.
 
 ```bash
 (umask 077; python3 -c 'import secrets; print(secrets.token_urlsafe(24))' > "$demo_dir/password") &&
@@ -59,13 +65,30 @@ Open [the local dashboard](http://127.0.0.1:8080). Sign in as **`ids`** using th
 
 The sample populates the Incidents and Hosts views. Traffic and sensor status come from a running Linux installation.
 
-## Before using live monitoring
+## How it works
 
-Live monitoring was developed on **Kali Linux** with **systemd**, **OpenSSH**, and **tcpdump**. The [Linux service definitions](deploy/) describe the installed components. The dashboard listens on the local machine. Keep live journal exports, traffic records, incident databases, and passwords private.
+```mermaid
+flowchart LR
+    SSH["OpenSSH journal"] --> Auth["Failed-login events"]
+    TCP["TCP SYN capture"] --> Net["Connection attempts"]
+    Auth --> Delivery["Durable receipt processing"]
+    Net --> Delivery
+    Delivery --> Rules["SSH and port-scan rules"]
+    Rules --> Correlate["Correlate by source, host, and time"]
+    Correlate --> Store["SQLite incident store"]
+    Store --> Dashboard["Local dashboard"]
+```
 
-Detection is rule-based. An alert is a reason to inspect the evidence. Legitimate activity can trigger a rule, and some suspicious activity can go undetected. An active sensor status confirms the service state. Check the latest observation and job timestamps to see whether data is still arriving.
+A TCP SYN is the opening packet of a TCP connection. The collector records connection-attempt metadata, such as source address and destination port. The SSH collector records failed-login events. The dashboard links back to the events that led to each saved incident.
 
-## Troubleshooting
+## Live monitoring
+
+Live collection was developed on **Kali Linux** with **systemd**, **OpenSSH**, and **tcpdump**. Review the [service definitions](deploy/) before deployment. The dashboard listens on loopback. Keep live journal exports, traffic records, incident databases, and passwords private.
+
+Detection is rule-based. Legitimate activity can trigger a rule, and some suspicious activity can go undetected. Check the latest observation and job timestamps alongside the service state to see whether data is still arriving.
+
+<details>
+<summary>Quick-start troubleshooting</summary>
 
 | If you see this | Try this |
 | --- | --- |
@@ -73,3 +96,5 @@ Detection is rule-based. An alert is a reason to inspect the evidence. Legitimat
 | The dashboard reports that the address is already in use | Add `--port 8081` to the dashboard command and open `http://127.0.0.1:8081`. |
 | Sign-in fails | Use `ids` as the username and the generated password from step 3. |
 | The demo has no live traffic snapshot | Open **Incidents** to see the synthetic result. Live traffic requires the collector and exporter. |
+
+</details>
